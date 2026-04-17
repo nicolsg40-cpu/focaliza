@@ -54,6 +54,13 @@ export default function App() {
   const [messages, setMessages] = useState<{ sender: 'bot' | 'user'; text: string; id: string }[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(-1);
   const [formData, setFormData] = useState<FormResponse>({});
+  
+  const indexRef = useRef(-1);
+  const formDataRef = useRef<FormResponse>({});
+
+  useEffect(() => { indexRef.current = currentQuestionIndex; }, [currentQuestionIndex]);
+  useEffect(() => { formDataRef.current = formData; }, [formData]);
+
   const [isTyping, setIsTyping] = useState(false);
   const [inputValue, setInputValue] = useState('');
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
@@ -86,12 +93,12 @@ export default function App() {
   };
 
   const handleNextQuestion = () => {
-    let nextIndex = currentQuestionIndex + 1;
+    let nextIndex = indexRef.current + 1;
     
     // Skip questions based on conditions
     while (nextIndex < QUESTIONS.length) {
       const q = QUESTIONS[nextIndex];
-      if (!q.condition || q.condition(formData)) {
+      if (!q.condition || q.condition(formDataRef.current)) {
         break;
       }
       nextIndex++;
@@ -119,7 +126,7 @@ export default function App() {
         setIsTyping(false);
         setMessages(prev => [
           ...prev, 
-          { sender: 'bot', text: replacePlaceholders(typeof nextQ.text === 'function' ? nextQ.text(formData) : nextQ.text), id: Math.random().toString() }
+          { sender: 'bot', text: replacePlaceholders(typeof nextQ.text === 'function' ? nextQ.text(formDataRef.current) : nextQ.text), id: Math.random().toString() }
         ]);
       }, 1000);
     }
