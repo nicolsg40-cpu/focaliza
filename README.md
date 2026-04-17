@@ -19,14 +19,22 @@ La aplicación es una SPA (Single Page Application) construida con **React, Type
 
 ---
 
-## 🛠️ Configuración en GitHub
+## 🌍 Publicación en la Nube (GitHub Pages)
 
-Para llevar este proyecto a GitHub y trabajar en él localmente:
+He configurado el proyecto para que se publique automáticamente en GitHub Pages.
 
-### 1. Exportar desde AI Studio
-1. En el panel superior derecho de AI Studio Build, haz clic en el icono de **Ajustes** (engranaje) o directamente en el botón **Share/Export**.
-2. Selecciona **Exportar a GitHub**.
-3. Sigue los pasos para conectar tu cuenta y crear un nuevo repositorio.
+### Pasos para activar la URL:
+1.  **Exportar**: Usa el botón **"Export to GitHub"** en AI Studio para enviar los últimos cambios (incluyendo el nuevo parche de rutas).
+2.  **Verificar Acción**: En tu repositorio de GitHub, haz clic en la pestaña **"Actions"**. Deberías ver una tarea llamada "Deploy to GitHub Pages" en ejecución. Espera a que termine (se ponga en verde).
+3.  **Configuración de Pages**: Si aún ves la página en blanco:
+    *   Ve a **Settings > Pages**.
+    *   Asegúrate de que en **Build and deployment > Source** esté seleccionado **"GitHub Actions"**.
+4.  **Si cambias el nombre del repositorio**:
+    *   Debes editar el archivo `vite.config.ts`.
+    *   Cambia `base: '/focaliza/'` por el nuevo nombre: `base: '/tu-nuevo-nombre/'`.
+
+---
+*Nota: Si sigues viendo la página en blanco, abre la consola del navegador (F12) y verifica si hay errores de tipo "404 Not Found" para los archivos CSS o JS. Eso indicaría que la ruta 'base' aún no coincide con el nombre de tu repositorio.*
 
 ### 2. Configuración Local
 Una vez que tengas el repositorio en tu máquina:
