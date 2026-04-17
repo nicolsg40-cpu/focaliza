@@ -12,10 +12,23 @@ import {
   MapPin,
   Mail,
   Phone,
-  ArrowRight
+  ArrowRight,
+  Loader2
 } from 'lucide-react';
+import { collection, addDoc, serverTimestamp, doc, getDocFromServer } from 'firebase/firestore';
+import { db } from './lib/firebase';
 import { FormResponse, Question } from './types';
 import { QUESTIONS } from './questions';
+
+async function verifyFirebaseConnection() {
+  try {
+    await getDocFromServer(doc(db, 'system', 'connection_test'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('offline')) {
+      console.warn("La aplicación parece estar fuera de línea. La sincronización podría fallar.");
+    }
+  }
+}
 
 const TypingIndicator = () => (
   <div className="flex gap-1 p-3 bg-gray-100 dark:bg-zinc-800 rounded-2xl rounded-tl-none w-fit">
@@ -45,11 +58,14 @@ export default function App() {
   const [inputValue, setInputValue] = useState('');
   const [selectedOptions, setSelectedOptions] = useState<string[]>([]);
   const [isFinished, setIsFinished] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const currentQuestion = currentQuestionIndex >= 0 ? QUESTIONS[currentQuestionIndex] : null;
 
   useEffect(() => {
+    verifyFirebaseConnection();
     // Initial intro
     const timer = setTimeout(() => {
       handleNextQuestion();
@@ -109,10 +125,27 @@ export default function App() {
     }
   };
 
-  const handleResponse = (value: any) => {
+  const saveToFirestore = async (finalData: FormResponse) => {
+    setIsSaving(true);
+    setSaveError(null);
+    try {
+      await addDoc(collection(db, 'responses'), {
+        ...finalData,
+        submittedAt: serverTimestamp(),
+      });
+      setIsFinished(true);
+    } catch (error) {
+      console.error("Error saving to Firestore:", error);
+      setSaveError("Hubo un problema al guardar tus datos. Por favor, intenta de nuevo.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleResponse = async (value: any) => {
     if (!currentQuestion) return;
 
-    // Save data
+    // Save local state
     const updatedData = { ...formData, [currentQuestion.id]: value };
     setFormData(updatedData);
 
@@ -129,6 +162,16 @@ export default function App() {
     setMessages(prev => [...prev, { sender: 'user', text: userText, id: Math.random().toString() }]);
     setInputValue('');
     setSelectedOptions([]);
+
+    // Logic for ending and saving
+    if (currentQuestion.id === 'outro') {
+      if (value === true) {
+        await saveToFirestore(updatedData);
+      } else {
+        setIsFinished(true);
+      }
+      return;
+    }
 
     // Check for feedback (Gamification)
     if (currentQuestion.feedback) {
@@ -282,7 +325,7 @@ export default function App() {
           {!isTyping && currentQuestion && (
             <div className="max-w-4xl mx-auto space-y-4">
               {/* Options Group */}
-              {(currentQuestion.type === 'select' || currentQuestion.type === 'multi-select' || currentQuestion.type === 'boolean') && (
+              {(currentQuestion.type === 'select' || currentQuestion.type === 'multi-select' || currentQuestion.type === 'boolean') && !isSaving && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
                   {currentQuestion.type === 'boolean' ? (
                     <>
@@ -330,7 +373,7 @@ export default function App() {
               )}
 
               {/* Confirmation for multi-select */}
-              {currentQuestion.type === 'multi-select' && selectedOptions.length > 0 && (
+              {currentQuestion.type === 'multi-select' && selectedOptions.length > 0 && !isSaving && (
                 <motion.button
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -341,8 +384,24 @@ export default function App() {
                 </motion.button>
               )}
 
+              {/* Progress and status display */}
+              {isSaving && (
+                <div className="flex flex-col items-center gap-4 py-8 text-accent animate-in fade-in">
+                  <Loader2 className="w-10 h-10 animate-spin" />
+                  <span className="text-xs font-bold uppercase tracking-[0.3em] font-mono">
+                    Sincronizando con la red_digital...
+                  </span>
+                </div>
+              )}
+
+              {saveError && (
+                <div className="p-4 bg-red-500/10 border border-red-500/50 rounded-xl text-red-400 text-sm text-center font-medium">
+                  {saveError}
+                </div>
+              )}
+
               {/* Text Inputs */}
-              {(currentQuestion.type === 'text' || currentQuestion.type === 'email' || currentQuestion.type === 'tel' || currentQuestion.type === 'date') && (
+              {(currentQuestion.type === 'text' || currentQuestion.type === 'email' || currentQuestion.type === 'tel' || currentQuestion.type === 'date') && !isSaving && (
                 <form onSubmit={handleSubmitInput} className="relative">
                   <input
                     autoFocus

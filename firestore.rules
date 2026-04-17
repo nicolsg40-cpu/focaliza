@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Catch-all deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+    
+    function isAdmin() {
+      // Hardcoded admin for initial project owner
+      return isEmailVerified() && request.auth.token.email == 'nicolsg40@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Response validation
+    function isValidResponse(data) {
+      return data.nombreCompleto is string && data.nombreCompleto.size() <= 200
+          && data.correoElectronico is string && data.correoElectronico.size() <= 200
+          && data.submittedAt is timestamp
+          && data.keys().hasAll(['nombreCompleto', 'correoElectronico', 'submittedAt'])
+          && data.keys().size() <= 40; // Total fields check
+    }
+
+    match /responses/{responseId} {
+      // allow create: Public submission for the survey
+      // No login required for submission for better UX in public project
+      allow create: if isValidId(responseId) && isValidResponse(request.resource.data);
+      
+      // allow read: Restricted to admin
+      allow read: if isAdmin();
+      
+      // No updates or deletes allowed from client side
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "Response": {
+      "title": "Form Response",
+      "description": "Information collected from the digital transformation survey.",
+      "type": "object",
+      "properties": {
+        "nombreCompleto": { "type": "string" },
+        "fechaNacimiento": { "type": "string" },
+        "correoElectronico": { "type": "string" },
+        "whatsapp": { "type": "string" },
+        "departamento": { "type": "string" },
+        "municipio": { "type": "string" },
+        "zona": { "type": "string" },
+        "identidadGenero": { "type": "string" },
+        "gruposComunidades": { "type": "array", "items": { "type": "string" } },
+        "tipoDiscapacidad": { "type": "array", "items": { "type": "string" } },
+        "conexionInternet": { "type": "array", "items": { "type": "string" } },
+        "calidadInternet": { "type": "string" },
+        "dispositivos": { "type": "array", "items": { "type": "string" } },
+        "usoDispositivos": { "type": "string" },
+        "nivelEstudios": { "type": "string" },
+        "situacionActual": { "type": "string" },
+        "cursosDigitales": { "type": "boolean" },
+        "queCursos": { "type": "string" },
+        "interesTrabajoTech": { "type": "string" },
+        "lineasInteres": { "type": "array", "items": { "type": "string" } },
+        "certificacionesEmpleabilidad": { "type": "array", "items": { "type": "string" } },
+        "tieneEmprendimiento": { "type": "string" },
+        "nombreEmprendimiento": { "type": "string" },
+        "temaEmprendimiento": { "type": "array", "items": { "type": "string" } },
+        "etapaEmprendimiento": { "type": "string" },
+        "enfoqueEmprendimiento": { "type": "array", "items": { "type": "string" } },
+        "barrerasEmprendimiento": { "type": "array", "items": { "type": "string" } },
+        "objetivoEmprendimiento": { "type": "string" },
+        "enlacesEmprendimiento": { "type": "string" },
+        "participacionPrevia": { "type": "string" },
+        "perteneceRedJuvenil": { "type": "string" },
+        "queRedJuvenil": { "type": "string" },
+        "temasInteresPolitica": { "type": "array", "items": { "type": "string" } },
+        "formaContribucionPolitica": { "type": "array", "items": { "type": "string" } },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nombreCompleto", "correoElectronico", "submittedAt"]
+    }
+  },
+  "firestore": {
+    "/responses/{responseId}": {
+      "schema": "Response",
+      "description": "Collection of all survey responses."
+    }
+  }
+}
