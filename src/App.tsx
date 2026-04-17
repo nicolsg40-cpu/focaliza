@@ -15,7 +15,7 @@ import {
   ArrowRight,
   Loader2
 } from 'lucide-react';
-import { collection, addDoc, serverTimestamp, doc, getDocFromServer } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, doc, getDocFromServer, getCountFromServer, query } from 'firebase/firestore';
 import { db } from './lib/firebase';
 import { FormResponse, Question } from './types';
 import { QUESTIONS } from './questions';
@@ -54,6 +54,7 @@ export default function App() {
   const [messages, setMessages] = useState<{ sender: 'bot' | 'user'; text: string; id: string }[]>([]);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(-1);
   const [formData, setFormData] = useState<FormResponse>({});
+  const [totalParticipants, setTotalParticipants] = useState(1248);
   
   const indexRef = useRef(-1);
   const formDataRef = useRef<FormResponse>({});
@@ -73,6 +74,18 @@ export default function App() {
 
   useEffect(() => {
     verifyFirebaseConnection();
+
+    const fetchStats = async () => {
+      try {
+        const coll = collection(db, 'responses');
+        const snapshot = await getCountFromServer(query(coll));
+        setTotalParticipants(1248 + snapshot.data().count);
+      } catch (err) {
+        console.error("Error stats:", err);
+      }
+    };
+    fetchStats();
+
     // Initial intro
     const timer = setTimeout(() => {
       handleNextQuestion();
@@ -249,26 +262,28 @@ export default function App() {
       <aside className="hidden lg:flex w-80 bg-linear-to-b from-[#11141D] to-bg border-r border-glass-border p-10 flex-col gap-10">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-accent rounded-md shadow-[0_0_15px_rgba(0,209,255,0.3)]"></div>
-          <span className="font-bold text-lg tracking-tight">TALENTO_DIGITAL</span>
+          <span className="font-bold text-lg tracking-tight">Conectividad significativa</span>
         </div>
         
         <div className="space-y-4">
           <h1 className="text-3xl font-bold leading-tight bg-linear-to-r from-white to-text-dim bg-clip-text text-transparent">
-            Pre-focalización 2024
+            enganchate
           </h1>
           <p className="text-sm text-text-dim leading-relaxed">
-            Buscamos perfiles dinámicos para el programa de empleabilidad y emprendimiento digital. Responde unas breves preguntas para orientarte a la mejor ruta de formación.
+            Tu talento ya existe. Las oportunidades también. Cuéntanos dónde estás y te conectamos con las que son para ti.
           </p>
         </div>
 
         <div className="mt-auto p-5 bg-panel border border-glass-border rounded-xl space-y-3">
           <div className="flex justify-between text-xs">
             <span className="text-text-dim">Postulantes hoy</span>
-            <span className="text-accent font-semibold">1,248</span>
+            <span className="text-accent font-semibold">{totalParticipants.toLocaleString()}</span>
           </div>
           <div className="flex justify-between text-xs">
             <span className="text-text-dim">Cupos DevOps</span>
-            <span className="text-accent font-semibold">42</span>
+            <span className="text-accent font-semibold">
+              {Math.max(5, 42 - Math.floor(totalParticipants / 50))}
+            </span>
           </div>
           <div className="flex justify-between text-xs">
             <span className="text-text-dim">Tu Progreso</span>
