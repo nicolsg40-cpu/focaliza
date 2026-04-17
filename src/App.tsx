@@ -92,13 +92,13 @@ export default function App() {
     });
   };
 
-  const handleNextQuestion = () => {
+  const handleNextQuestion = (currentData = formDataRef.current) => {
     let nextIndex = indexRef.current + 1;
     
     // Skip questions based on conditions
     while (nextIndex < QUESTIONS.length) {
       const q = QUESTIONS[nextIndex];
-      if (!q.condition || q.condition(formDataRef.current)) {
+      if (!q.condition || q.condition(currentData)) {
         break;
       }
       nextIndex++;
@@ -118,7 +118,7 @@ export default function App() {
         setIsTyping(false);
         setMessages(prev => [...prev, { sender: 'bot', text: replacePlaceholders(nextQ.text as string), id: Math.random().toString() }]);
         // If it's just a message, move to next automatically
-        setTimeout(() => handleNextQuestion(), 1000);
+        setTimeout(() => handleNextQuestion(currentData), 1000);
       }, 1200);
     } else {
       setIsTyping(true);
@@ -126,7 +126,7 @@ export default function App() {
         setIsTyping(false);
         setMessages(prev => [
           ...prev, 
-          { sender: 'bot', text: replacePlaceholders(typeof nextQ.text === 'function' ? nextQ.text(formDataRef.current) : nextQ.text), id: Math.random().toString() }
+          { sender: 'bot', text: replacePlaceholders(typeof nextQ.text === 'function' ? nextQ.text(currentData) : nextQ.text), id: Math.random().toString() }
         ]);
       }, 1000);
     }
@@ -153,7 +153,7 @@ export default function App() {
     if (!currentQuestion) return;
 
     // Save local state
-    const updatedData = { ...formData, [currentQuestion.id]: value };
+    const updatedData = { ...formDataRef.current, [currentQuestion.id]: value };
     setFormData(updatedData);
 
     // Add user message
@@ -190,11 +190,11 @@ export default function App() {
         setIsTyping(false);
         setMessages(prev => [...prev, { sender: 'bot', text: feedbackText, id: Math.random().toString() }]);
         // Move to next after feedback
-        setTimeout(() => handleNextQuestion(), 1500);
+        setTimeout(() => handleNextQuestion(updatedData), 1500);
       }, 1000);
     } else {
       // Move to next immediately
-      handleNextQuestion();
+      handleNextQuestion(updatedData);
     }
   };
 
