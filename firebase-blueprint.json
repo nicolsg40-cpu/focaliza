@@ -42,12 +42,24 @@
         "submittedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["nombreCompleto", "correoElectronico", "submittedAt"]
+    },
+    "Stats": {
+      "title": "Global Statistics",
+      "description": "Aggregated data for public display.",
+      "type": "object",
+      "properties": {
+        "totalResponses": { "type": "integer" }
+      }
     }
   },
   "firestore": {
     "/responses/{responseId}": {
       "schema": "Response",
       "description": "Collection of all survey responses."
+    },
+    "/metadata/stats": {
+      "schema": "Stats",
+      "description": "Document holding global counters."
     }
   }
 }

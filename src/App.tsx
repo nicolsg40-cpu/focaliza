@@ -15,7 +15,15 @@ import {
   ArrowRight,
   Loader2
 } from 'lucide-react';
-import { collection, addDoc, serverTimestamp, doc, getDocFromServer, getCountFromServer, query } from 'firebase/firestore';
+import { 
+  collection, 
+  serverTimestamp, 
+  doc, 
+  getDocFromServer, 
+  writeBatch,
+  increment,
+  onSnapshot
+} from 'firebase/firestore';
 import { db } from './lib/firebase';
 import { FormResponse, Question } from './types';
 import { QUESTIONS } from './questions';
@@ -75,22 +83,25 @@ export default function App() {
   useEffect(() => {
     verifyFirebaseConnection();
 
-    const fetchStats = async () => {
-      try {
-        const coll = collection(db, 'responses');
-        const snapshot = await getCountFromServer(query(coll));
-        setTotalParticipants(1248 + snapshot.data().count);
-      } catch (err) {
-        console.error("Error stats:", err);
+    // Live sync with global participants counter via metadata document
+    const statsDoc = doc(db, 'metadata', 'stats');
+    const unsubscribe = onSnapshot(statsDoc, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        setTotalParticipants(1248 + (data.totalResponses || 0));
       }
-    };
-    fetchStats();
+    }, (err) => {
+      console.error("Error listening to stats (Normal if not yet initialized):", err);
+    });
 
     // Initial intro
     const timer = setTimeout(() => {
       handleNextQuestion();
     }, 500);
-    return () => clearTimeout(timer);
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -149,10 +160,22 @@ export default function App() {
     setIsSaving(true);
     setSaveError(null);
     try {
-      await addDoc(collection(db, 'responses'), {
+      const batch = writeBatch(db);
+      
+      // 1. Transactional Write: Save response
+      const responseRef = doc(collection(db, 'responses'));
+      batch.set(responseRef, {
         ...finalData,
         submittedAt: serverTimestamp(),
       });
+
+      // 2. Atomic Increment: Update public global counter
+      const statsRef = doc(db, 'metadata', 'stats');
+      batch.set(statsRef, { 
+        totalResponses: increment(1) 
+      }, { merge: true });
+
+      await batch.commit();
       setIsFinished(true);
     } catch (error) {
       console.error("Error saving to Firestore:", error);
