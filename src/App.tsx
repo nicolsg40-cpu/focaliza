@@ -13,7 +13,9 @@ import {
   Mail,
   Phone,
   ArrowRight,
-  Loader2
+  Loader2,
+  Volume2,
+  VolumeX
 } from 'lucide-react';
 import { 
   collection, 
@@ -24,6 +26,7 @@ import {
   increment,
   onSnapshot
 } from 'firebase/firestore';
+import { GoogleGenAI, Modality } from "@google/genai";
 import { db } from './lib/firebase';
 import { FormResponse, Question } from './types';
 import { QUESTIONS } from './questions';
@@ -63,7 +66,42 @@ export default function App() {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(-1);
   const [formData, setFormData] = useState<FormResponse>({});
   const [totalParticipants, setTotalParticipants] = useState(1248);
+  const [isMuted, setIsMuted] = useState(false);
   
+  const aiRef = useRef<any>(null);
+
+  useEffect(() => {
+    if (!aiRef.current && process.env.GEMINI_API_KEY) {
+      aiRef.current = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    }
+  }, []);
+
+  const speak = async (text: string) => {
+    if (isMuted || !aiRef.current) return;
+    try {
+      const response = await aiRef.current.models.generateContent({
+        model: "gemini-3.1-flash-tts-preview",
+        contents: [{ parts: [{ text: `Lee esto en un tono amable, juvenil y profesional para un joven del Caribe o Pacífico: ${text}` }] }],
+        config: {
+          responseModalities: [Modality.AUDIO],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: 'Zephyr' },
+            },
+          },
+        },
+      });
+
+      const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+      if (base64Audio) {
+        const audio = new Audio(`data:audio/mp3;base64,${base64Audio}`);
+        audio.play();
+      }
+    } catch (error) {
+      console.error("TTS Error:", error);
+    }
+  };
+
   const indexRef = useRef(-1);
   const formDataRef = useRef<FormResponse>({});
 
@@ -140,7 +178,9 @@ export default function App() {
       setIsTyping(true);
       setTimeout(() => {
         setIsTyping(false);
-        setMessages(prev => [...prev, { sender: 'bot', text: replacePlaceholders(nextQ.text as string), id: Math.random().toString() }]);
+        const resolvedText = replacePlaceholders(nextQ.text as string);
+        setMessages(prev => [...prev, { sender: 'bot', text: resolvedText, id: Math.random().toString() }]);
+        speak(resolvedText);
         // If it's just a message, move to next automatically
         setTimeout(() => handleNextQuestion(currentData), 1000);
       }, 1200);
@@ -148,10 +188,12 @@ export default function App() {
       setIsTyping(true);
       setTimeout(() => {
         setIsTyping(false);
+        const resolvedText = replacePlaceholders(typeof nextQ.text === 'function' ? nextQ.text(currentData) : nextQ.text);
         setMessages(prev => [
           ...prev, 
-          { sender: 'bot', text: replacePlaceholders(typeof nextQ.text === 'function' ? nextQ.text(currentData) : nextQ.text), id: Math.random().toString() }
+          { sender: 'bot', text: resolvedText, id: Math.random().toString() }
         ]);
+        speak(resolvedText);
       }, 1000);
     }
   };
@@ -225,6 +267,7 @@ export default function App() {
       setTimeout(() => {
         setIsTyping(false);
         setMessages(prev => [...prev, { sender: 'bot', text: feedbackText, id: Math.random().toString() }]);
+        speak(feedbackText);
         // Move to next after feedback
         setTimeout(() => handleNextQuestion(updatedData), 1500);
       }, 1000);
@@ -295,6 +338,18 @@ export default function App() {
           <p className="text-sm text-text-dim leading-relaxed">
             Tu talento ya existe. Las oportunidades también. Cuéntanos dónde estás y te conectamos con las que son para ti.
           </p>
+
+          <button 
+            onClick={() => setIsMuted(!isMuted)}
+            className={`flex items-center gap-3 p-3 rounded-xl border transition-all ${
+              isMuted ? 'bg-red-500/10 border-red-500/30 text-red-500' : 'bg-accent/10 border-accent/30 text-accent'
+            }`}
+          >
+            {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+            <span className="text-xs font-bold uppercase tracking-wider">
+              {isMuted ? 'Voz desactivada' : 'Voz activada'}
+            </span>
+          </button>
         </div>
 
         <div className="mt-auto p-5 bg-panel border border-glass-border rounded-xl space-y-3">
