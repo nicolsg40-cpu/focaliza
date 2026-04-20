@@ -425,23 +425,33 @@ export default function App() {
           {!isTyping && currentQuestion && (
             <div className="max-w-4xl mx-auto space-y-4">
               {/* Options Group */}
-              {(currentQuestion.type === 'select' || currentQuestion.type === 'multi-select' || currentQuestion.type === 'boolean') && !isSaving && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+              {(currentQuestion.type === 'select' || currentQuestion.type === 'multi-select' || currentQuestion.type === 'boolean' || currentQuestion.type === 'scale') && !isSaving && (
+                <div className={`grid gap-3 mb-4 ${currentQuestion.type === 'scale' ? 'grid-cols-5' : 'grid-cols-1 sm:grid-cols-2'}`}>
                   {currentQuestion.type === 'boolean' ? (
                     <>
                       <button 
                         onClick={() => handleResponse(true)}
                         className="p-4 bg-white/5 border border-glass-border rounded-xl text-text-main font-medium hover:bg-white/10 hover:border-accent transition-all text-left"
                       >
-                        Sí, deseo continuar
+                        Sí
                       </button>
                       <button 
                         onClick={() => handleResponse(false)}
                         className="p-4 bg-white/5 border border-glass-border rounded-xl text-text-main font-medium hover:bg-white/10 hover:border-accent transition-all text-left opacity-60"
                       >
-                        No por ahora
+                        No
                       </button>
                     </>
+                  ) : currentQuestion.type === 'scale' ? (
+                    [1, 2, 3, 4, 5].map(num => (
+                      <button
+                        key={num}
+                        onClick={() => handleResponse(num)}
+                        className="aspect-square flex items-center justify-center bg-white/5 border border-glass-border rounded-xl text-text-main font-bold hover:bg-white/10 hover:border-accent hover:text-accent transition-all text-xl"
+                      >
+                        {num}
+                      </button>
+                    ))
                   ) : (
                     currentQuestion.options?.map(opt => {
                       const isSelected = selectedOptions.includes(opt);

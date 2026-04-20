@@ -3,9 +3,10 @@ import { Question } from './types';
 export const QUESTIONS: Question[] = [
   {
     id: 'intro',
-    text: "¡Hola! Nos alegra que estés aquí. Estamos construyendo un banco de datos de jóvenes del Caribe y el Pacífico que lideran o desean sumarse a procesos de transformación digital. ¿Te animas a completar este formulario? Toma menos de 5 minutos. ✨",
+    text: "¡Hola! Nos alegra que estés aquí. Estamos construyendo una red de jóvenes del Caribe y el Pacífico colombiano que lideran procesos de transformación digital. Este formulario nos ayuda a conocerte y conectarte con oportunidades. ✨",
     type: 'message',
   },
+  // --- SECCIÓN 1: QUIÉN SOY ---
   {
     id: 'nombreCompleto',
     text: "¿Cuál es tu nombre completo?",
@@ -20,20 +21,20 @@ export const QUESTIONS: Question[] = [
   },
   {
     id: 'correoElectronico',
-    text: "¿Y tu correo electrónico?",
+    text: "¿Cuál es tu correo electrónico?",
     type: 'email',
     required: true,
   },
   {
     id: 'whatsapp',
-    text: "Déjanos tu número de WhatsApp para hacerte parte de nuestra comunidad (opcional).",
+    text: "¿Tu número de WhatsApp? (Opcional, para mantenerte conectado/a)",
     type: 'tel',
   },
   {
     id: 'departamento',
     text: "¿En qué departamento vives?",
     type: 'select',
-    options: ['Atlántico', 'Bolívar', 'Cesar', 'Córdoba', 'La Guajira', 'Magdalena', 'Sucre', 'Cauca', 'Chocó', 'Nariño', 'Valle del Cauca', 'Otro'],
+    options: ['Antioquia', 'Atlántico', 'Bolívar', 'Cesar', 'Córdoba', 'La Guajira', 'Magdalena', 'Sucre', 'Cauca', 'Chocó', 'Nariño', 'Valle del Cauca', 'Otro'],
     required: true,
   },
   {
@@ -57,8 +58,15 @@ export const QUESTIONS: Question[] = [
     required: true,
   },
   {
-    id: 'gruposComunidades',
-    text: "¿Perteneces a alguno de estos grupos o comunidades? (Puedes marcar varias)",
+    id: 'identidadGeneroOtro',
+    text: "Por favor, especifica cómo te identificas:",
+    type: 'text',
+    condition: (data) => data.identidadGenero === 'Otro',
+    required: true,
+  },
+  {
+    id: 'pertenenciaGrupos',
+    text: "¿Perteneces a alguno de los siguientes grupos o comunidades? (Marca los que apliquen)",
     type: 'multi-select',
     options: [
       'Comunidad indígena',
@@ -69,250 +77,375 @@ export const QUESTIONS: Question[] = [
       'Víctima del conflicto armado',
       'Joven cuidador/a',
       'Ninguna de las anteriores',
-      'Prefiero no decirlo'
+      'Prefiero no decirlo',
+      'Otro'
     ],
+  },
+  {
+    id: 'pertenenciaGruposOtro',
+    text: "¿A qué otro grupo o comunidad perteneces?",
+    type: 'text',
+    condition: (data) => data.pertenenciaGrupos?.includes('Otro') ?? false,
+    required: true,
   },
   {
     id: 'tipoDiscapacidad',
-    text: "¿Cuál es el tipo de discapacidad?",
+    text: "Ya que marcaste 'persona con discapacidad', ¿cuál es el tipo? (Marca los que apliquen)",
     type: 'multi-select',
     options: ['Visual', 'Auditiva', 'Física / motriz', 'Intelectual o cognitiva', 'Psicosocial / mental', 'Múltiple', 'Prefiero no especificar'],
-    condition: (data) => data.gruposComunidades?.includes('Persona con discapacidad') ?? false,
-  },
-  {
-    id: 'conexionInternet',
-    text: "¿Cómo te conectas principalmente a internet?",
-    type: 'multi-select',
-    options: ['WiFi en casa', 'Datos móviles (plan propio)', 'Datos móviles (plan de otra persona)', 'WiFi en sitios públicos (biblioteca, parque, café)', 'No tengo acceso a internet regularmente'],
-  },
-  {
-    id: 'calidadInternet',
-    text: "¿Cómo describirías la calidad de tu conexión?",
-    type: 'select',
-    options: [
-      'Buena — puedo navegar y ver videos sin problemas',
-      'Regular — a veces falla o es lenta',
-      'Mala — solo puedo hacer cosas básicas (WhatsApp)',
-      'Muy mala / sin conexión estable'
-    ],
-  },
-  {
-    id: 'dispositivos',
-    text: "¿Con qué dispositivos cuentas para conectarte?",
-    type: 'multi-select',
-    options: ['Celular inteligente / smartphone', 'Computador portátil', 'Computador de escritorio', 'Tablet', 'Ninguno propio'],
-  },
-  {
-    id: 'usoDispositivos',
-    text: "¿Los dispositivos que usas son...?",
-    type: 'select',
-    options: ['Propios (míos)', 'Compartidos (de un familiar o alguien más)', 'Mixto (algunos propios, otros compartidos)'],
+    condition: (data) => data.pertenenciaGrupos?.includes('Persona con discapacidad') ?? false,
   },
   {
     id: 'nivelEstudios',
-    text: "¿Cuál es tu nivel de estudios?",
+    text: "¿Cuál es tu nivel de estudios actual?",
     type: 'select',
     options: ['Secundaria / media sin finalizar', 'Secundaria / media finalizada', 'Técnico', 'Tecnológico', 'Universitario', 'Posgrado'],
+    required: true,
   },
   {
     id: 'situacionActual',
     text: "¿Cuál de estas opciones describe mejor tu situación actual?",
     type: 'select',
     options: ['Estoy estudiando', 'Estoy estudiando y trabajando', 'Estoy buscando empleo', 'Estoy trabajando', 'Tengo un emprendimiento propio', 'Otra'],
+    required: true,
   },
   {
-    id: 'cursosDigitales',
-    text: "¿Has tomado algún curso o formación en temas digitales?",
-    type: 'boolean',
-  },
-  {
-    id: 'queCursos',
-    text: "¿En qué temas?",
+    id: 'situacionActualOtra',
+    text: "Por favor, especifica tu situación actual:",
     type: 'text',
-    condition: (data) => data.cursosDigitales === true,
+    condition: (data) => data.situacionActual === 'Otra',
+    required: true,
   },
+
+  // --- SECCIÓN 2: CÓMO ME CONECTO ---
   {
-    id: 'interesTrabajoTech',
-    text: "¿Te gustaría trabajar en áreas relacionadas con tecnología?",
-    type: 'select',
-    options: ['Sí, estoy buscando algo en ese sector', 'Me interesa, pero no he explorado opciones aún', 'Ya tengo experiencia en temas digitales'],
-  },
-  {
-    id: 'lineasInteres',
-    text: "¿En cuál(es) de estas líneas te gustaría participar o aportar?",
+    id: 'conexionInternet',
+    text: "¿Cómo te conectas principalmente a internet? (Marca los que apliquen)",
     type: 'multi-select',
+    options: ['WiFi en casa', 'Datos móviles — plan propio', 'Datos móviles — plan de otra persona', 'WiFi en sitios públicos (biblioteca, parque, café)', 'No tengo acceso a internet regularmente'],
+    required: true,
+  },
+  {
+    id: 'calidadInternet',
+    text: "¿Cómo describirías la calidad de tu conexión a internet?",
+    type: 'select',
     options: [
-      'Empleabilidad digital — formación y oportunidades laborales',
-      'Emprendimiento digital — ideas y negocios con tecnología',
-      'Participación en política pública digital — derechos y gobernanza'
+      'Buena — puedo navegar, ver videos y hacer videollamadas sin problemas',
+      'Regular — a veces falla o es lenta',
+      'Mala — solo puedo hacer cosas básicas como usar WhatsApp',
+      'Muy mala / sin conexión estable'
     ],
     required: true,
   },
-  // Empleabilidad conditional
   {
-    id: 'certificacionesEmpleabilidad',
-    text: "¿En qué áreas tienes certificaciones de estudios?",
+    id: 'dispositivos',
+    text: "¿Con qué dispositivos cuentas para conectarte? (Marca los que apliquen)",
+    type: 'multi-select',
+    options: ['Celular inteligente / smartphone', 'Computador portátil', 'Computador de escritorio', 'Tablet', 'Ninguno propio'],
+    required: true,
+  },
+  {
+    id: 'dispositivosUso',
+    text: "¿Los dispositivos que usas son...?",
+    type: 'select',
+    options: ['Propios (míos)', 'Compartidos (de un familiar u otra persona)', 'Mixto (algunos propios, algunos compartidos)'],
+    required: true,
+  },
+  {
+    id: 'pagoInternet',
+    text: "Para ti, pagar internet es...",
+    type: 'select',
+    options: ['Fácil', 'Difícil', 'Muy difícil', 'No pago directamente / dependo de acceso gratuito'],
+    required: true,
+  },
+
+  // --- SECCIÓN 3: HABILIDADES Y TRAYECTORIA ---
+  {
+    id: 'nivelHabilidadesDigitales',
+    text: "¿Cómo calificarías tu nivel general de manejo de herramientas digitales?",
+    type: 'select',
+    options: [
+      'Básico — uso redes sociales, WhatsApp y búsqueda simple',
+      'Intermedio — uso herramientas para estudiar, ofimática, formularios y trámites',
+      'Avanzado — creación de contenido, trabajo digital o herramientas especializadas'
+    ],
+    required: true,
+  },
+  {
+    id: 'capacidadBuscarInformacion',
+    text: "¿Qué tan capaz te sientes para buscar información confiable en internet? (1 = nada capaz, 5 = totalmente capaz)",
+    type: 'scale',
+    required: true,
+  },
+  {
+    id: 'capacidadUsarHerramientas',
+    text: "¿Qué tan capaz para usar herramientas digitales para estudiar o trabajar? (1 a 5)",
+    type: 'scale',
+    required: true,
+  },
+  {
+    id: 'capacidadProtegerDatos',
+    text: "¿Qué tan capaz para proteger tus datos personales en línea? (1 a 5)",
+    type: 'scale',
+    required: true,
+  },
+  {
+    id: 'usoIA',
+    text: "¿Has usado herramientas de inteligencia artificial (IA)?",
+    type: 'boolean',
+    required: true,
+  },
+  {
+    id: 'usoIADetalle',
+    text: "¿Para qué las usas o las has usado? (Marca los que apliquen)",
+    type: 'multi-select',
+    options: ['Estudiar o hacer tareas', 'Crear contenido', 'Trabajo o generación de ingresos', 'Resolver dudas', 'No las uso actualmente'],
+    condition: (data) => data.usoIA === true,
+  },
+  {
+    id: 'usoPrincipalInternet',
+    text: "¿Para qué usas internet principalmente? (Marca máximo 2 opciones)",
+    type: 'multi-select',
+    options: ['Redes sociales / chatear', 'Estudiar o aprender', 'Trabajar o generar ingresos', 'Emprender o crear contenido', 'Participar en causas, colectivos o temas sociales', 'Entretenimiento'],
+    required: true,
+  },
+  {
+    id: 'deseosInternet',
+    text: "¿Qué te gustaría hacer en internet y hoy no puedes o te cuesta? (Marca los que apliquen)",
+    type: 'multi-select',
+    options: ['Estudiar o acceder a cursos', 'Conseguir trabajo o generar ingresos', 'Emprender o crear contenido', 'Participar en proyectos o comunidades', 'Nada en particular'],
+  },
+  {
+    id: 'cursoTemasDigitales',
+    text: "¿Has tomado algún curso o formación en temas digitales?",
+    type: 'boolean',
+    required: true,
+  },
+  {
+    id: 'cursoTemasDigitalesDetalle',
+    text: "¿Cuál o cuáles temas?",
+    type: 'text',
+    condition: (data) => data.cursoTemasDigitales === true,
+    required: true,
+  },
+
+  // --- 3A: EMPLEABILIDAD ---
+  {
+    id: 'msg_3A',
+    text: "Sección 3A: Empleabilidad digital. Esta parte es para quienes tienen formación técnica o superior certificada en TIC.",
+    type: 'message',
+    condition: (data) => ['Técnico', 'Tecnológico', 'Universitario', 'Posgrado'].includes(data.nivelEstudios || ''),
+  },
+  {
+    id: 'areasCertificacionTIC',
+    text: "¿En cuál(es) de las siguientes áreas tienes certificación de estudios? (Marca los que apliquen)",
     type: 'multi-select',
     options: [
-      'Ciberseguridad',
-      'Internet de las Cosas (IoT)',
-      'Desarrollo de apps móviles',
-      'Desarrollo en la nube (cloud)',
-      'Desarrollo de software',
-      'Análisis de datos / Data science',
-      'Sistemas teleinformáticos (redes)',
-      'Inteligencia Artificial',
-      'Diseño UX/UI',
-      'Marketing digital',
-      'Soporte técnico',
-      'Otra'
+      'Ciberseguridad', 'Internet de las Cosas (IoT)', 'Desarrollo de apps móviles', 'Desarrollo en la nube (cloud)',
+      'Desarrollo de software', 'Análisis de datos / Data science', 'Sistemas teleinformáticos (redes)', 'Inteligencia Artificial',
+      'Diseño UX/UI', 'Marketing digital', 'Soporte técnico', 'Otra'
     ],
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Empleabilidad')) ?? false,
+    condition: (data) => ['Técnico', 'Tecnológico', 'Universitario', 'Posgrado'].includes(data.nivelEstudios || ''),
   },
-  // GAMIFICATION ELEMENTS
   {
-    id: 'challenge_frontend',
-    text: "¡Genial! Como mencionaste Diseño o Apps, aquí va un mini-desafío: Si quieres que un elemento en CSS ocupe todo el ancho de su contenedor y se centre horizontalmente, ¿cuál de estas opciones es la más moderna y recomendada?",
+    id: 'areasCertificacionTICOtra',
+    text: "Especifica la otra área de certificación:",
+    type: 'text',
+    condition: (data) => (data.areasCertificacionTIC?.includes('Otra') ?? false) && ['Técnico', 'Tecnológico', 'Universitario', 'Posgrado'].includes(data.nivelEstudios || ''),
+    required: true,
+  },
+  {
+    id: 'interesTrabajoTech',
+    text: "¿Te gustaría trabajar o ya trabajas en áreas relacionadas con tecnología o entornos digitales?",
     type: 'select',
     options: [
-      'float: left; width: 100%;',
-      'display: flex; justify-content: center;',
-      'position: absolute; left: 50%; opacity: 0.5;',
-      'display: block; margin: 0 auto;'
+      'Sí, estoy buscando algo en ese sector',
+      'Me interesa, pero no he explorado opciones aún',
+      'Ya tengo experiencia laboral en temas digitales',
+      'No me interesa orientarme laboralmente hacia lo digital'
     ],
-    feedback: {
-      answer: 'display: flex; justify-content: center;',
-      correct: "¡Exacto! Flexbox es el estándar moderno para layouts flexibles. 🚀",
-      incorrect: "Cerca, pero 'display: flex' es hoy la forma más potente y recomendada. ¡Seguimos! 😉"
-    },
-    condition: (data) => data.certificacionesEmpleabilidad?.some(c => c.includes('apps') || c.includes('UX/UI') || c.includes('Marketing')) ?? false,
+    required: true,
+  },
+
+  // --- 3B: EMPRENDIMIENTO ---
+  {
+    id: 'msg_3B',
+    text: "Sección 3B: Emprendimiento digital.",
+    type: 'message',
   },
   {
-    id: 'challenge_logic',
-    text: "Para los amantes del Software y Datos: Si tengo un array con los números [10, 20, 30] y quiero obtener su suma total usando un método funcional de JavaScript, ¿cuál usarías?",
-    type: 'select',
-    options: [
-      'array.filter()',
-      'array.map()',
-      'array.reduce()',
-      'array.push()'
-    ],
-    feedback: {
-      answer: 'array.reduce()',
-      correct: "¡Impresionante! 'reduce' es la herramienta clave para acumuladores. 🧠",
-      incorrect: "En realidad es 'reduce'. Pero no te preocupes, ¡aquí estamos para aprender! ⚡"
-    },
-    condition: (data) => data.certificacionesEmpleabilidad?.some(c => c.includes('software') || c.includes('datos') || c.includes('Sistemas')) ?? false,
-  },
-  {
-    id: 'challenge_cyber',
-    text: "Pregunta de Ciberseguridad: ¿Cómo se llama la técnica de engaño para obtener información confidencial (como contraseñas) suplantando una identidad legítima mediante correos falsos?",
-    type: 'select',
-    options: [
-      'Phishing',
-      'Firewalling',
-      'Encryption',
-      'Blockchaining'
-    ],
-    feedback: {
-      answer: 'Phishing',
-      correct: "¡Correcto! El Phishing es una de las amenazas más comunes hoy en día. 🛡️",
-      incorrect: "Es el Phishing. ¡Mantener la guardia alta es clave en seguridad digital! 🔐"
-    },
-    condition: (data) => data.certificacionesEmpleabilidad?.some(c => c.includes('Ciberseguridad') || c.includes('nube')) ?? false,
-  },
-  // Emprendimiento conditional
-  {
-    id: 'tieneEmprendimiento',
+    id: 'tieneEmprendimientoDigital',
     text: "¿Tienes o estás desarrollando un emprendimiento digital?",
     type: 'select',
-    options: ['Sí', 'No, pero me interesa iniciar uno'],
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Emprendimiento')) ?? false,
+    options: [
+      'Sí, ya está en marcha',
+      'Estoy en fase de diseño o prototipo',
+      'Tengo la idea, aún no he comenzado',
+      'No, pero me interesa iniciar uno'
+    ],
+    required: true,
   },
   {
-    id: 'nombreEmprendimiento',
-    text: "¿Cómo se llama tu iniciativa o idea?",
+    id: 'nombreEmprendimientoDigital',
+    text: "¿Cómo se llama tu iniciativa o idea de emprendimiento digital?",
     type: 'text',
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Emprendimiento')) ?? false,
+    condition: (data) => data.tieneEmprendimientoDigital !== 'No, pero me interesa iniciar uno',
+    required: true,
   },
   {
-    id: 'temaEmprendimiento',
-    text: "¿Qué tema aborda principalmente tu iniciativa?",
+    id: 'temaEmprendimientoDigital',
+    text: "¿Qué tema aborda principalmente tu iniciativa? (Marca los que apliquen)",
     type: 'multi-select',
-    options: ['Educación', 'Salud', 'Medio ambiente', 'Comercio', 'Cultura y arte', 'Seguridad', 'Género', 'Gobierno', 'Conectividad', 'Turismo', 'Otro'],
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Emprendimiento')) ?? false,
+    options: [
+      'Educación', 'Salud', 'Medio ambiente / sostenibilidad', 'Comercio / economía local',
+      'Cultura y arte', 'Seguridad y convivencia', 'Género e inclusión', 'Gobierno y trámites ciudadanos',
+      'Conectividad e infraestructura digital', 'Turismo', 'Otro'
+    ],
+    condition: (data) => data.tieneEmprendimientoDigital !== 'No, pero me interesa iniciar uno',
   },
   {
-    id: 'etapaEmprendimiento',
-    text: "¿En qué etapa está tu iniciativa?",
-    type: 'select',
-    options: ['Es solo una idea', 'En diseño o prototipo', 'Ya está en marcha', 'Ya tiene usuarios o clientes'],
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Emprendimiento')) ?? false,
+    id: 'temaEmprendimientoDigitalOtro',
+    text: "Especifica el otro tema de tu iniciativa:",
+    type: 'text',
+    condition: (data) => data.temaEmprendimientoDigital?.includes('Otro') ?? false,
+    required: true,
   },
   {
-    id: 'enfoqueEmprendimiento',
+    id: 'focoEmprendimientoDigital',
     text: "Tu iniciativa está enfocada en...",
     type: 'multi-select',
-    options: ['Tu comunidad local', 'En tu región', 'Cuenta con alcance nacional'],
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Emprendimiento')) ?? false,
+    options: ['Tu comunidad local', 'Tu región', 'Alcance nacional'],
+    condition: (data) => data.tieneEmprendimientoDigital !== 'No, pero me interesa iniciar uno',
   },
   {
-    id: 'barrerasEmprendimiento',
-    text: "¿Qué barreras has enfrentado?",
+    id: 'barrerasEmprendimientoDigital',
+    text: "¿Qué barreras has enfrentado para desarrollarla? (Marca los que apliquen)",
     type: 'multi-select',
-    options: ['Falta de conexión', 'Falta de formación', 'Falta de recursos económicos', 'Falta de redes', 'Poco apoyo institucional', 'Otras'],
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Emprendimiento')) ?? false,
+    options: ['Falta de conexión a internet', 'Falta de formación', 'Falta de recursos económicos', 'Falta de redes o contactos', 'Poco apoyo institucional', 'Otra'],
+    condition: (data) => data.tieneEmprendimientoDigital !== 'No, pero me interesa iniciar uno',
   },
   {
-    id: 'objetivoEmprendimiento',
-    text: "En una frase corta, cuéntanos el objetivo y cómo lo están cumpliendo.",
+    id: 'barrerasEmprendimientoDigitalOtra',
+    text: "Especifica la otra barrera:",
     type: 'text',
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Emprendimiento')) ?? false,
+    condition: (data) => data.barrerasEmprendimientoDigital?.includes('Otra') ?? false,
+    required: true,
   },
   {
-    id: 'enlacesEmprendimiento',
-    text: "¿Tienes enlaces o redes del proyecto? (opcional)",
+    id: 'objetivoEmprendimientoDigital',
+    text: "En una frase corta, cuéntanos el objetivo principal de tu iniciativa y cómo lo están cumpliendo (Opcional).",
     type: 'text',
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Emprendimiento')) ?? false,
+    condition: (data) => data.tieneEmprendimientoDigital !== 'No, pero me interesa iniciar uno',
   },
-  // Politica conditional
   {
-    id: 'participacionPrevia',
-    text: "¿Has participado antes en espacios de participación ciudadana o digital?",
+    id: 'redesEmprendimientoDigital',
+    text: "¿Tienes enlaces o redes sociales donde podamos conocer más? (Opcional)",
+    type: 'text',
+    condition: (data) => data.tieneEmprendimientoDigital !== 'No, pero me interesa iniciar uno',
+  },
+
+  // --- SECCIÓN 4: POLÍTICA PÚBLICA ---
+  {
+    id: 'msg_4',
+    text: "✊ SECCIÓN 4: QUIERO INCIDIR EN POLÍTICA PÚBLICA DIGITAL. Esta sección es para todos.",
+    type: 'message',
+  },
+  {
+    id: 'problemasInternetAccion',
+    text: "Cuando tienes problemas con internet (conexión, costo, acceso), normalmente tú:",
     type: 'select',
-    options: ['Sí, en procesos juveniles', 'Sí, en temas tecnológicos', 'No, pero me gustaría'],
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Participación')) ?? false,
+    options: [
+      'No hago nada',
+      'Busco alternativas por mi cuenta (cambio de horario, busco WiFi, comparto datos)',
+      'Me organizo con otras personas (familia, amigos, comunidad)',
+      'He participado en acciones colectivas (quejas formales, peticiones, iniciativas)'
+    ],
+    required: true,
+  },
+  {
+    id: 'usoRedesAcciones',
+    text: "¿Has usado internet o redes para hacer alguna de estas cosas? (Marca los que apliquen)",
+    type: 'multi-select',
+    options: [
+      'Informarme sobre derechos digitales o acceso a internet',
+      'Denunciar o visibilizar violencias en línea',
+      'Apoyar causas, campañas o iniciativas',
+      'Aprender sobre oportunidades o formación',
+      'No he usado internet para eso'
+    ],
+  },
+  {
+    id: 'participacionCiudadanaPrevia',
+    text: "¿Has participado antes en espacios de participación ciudadana, juvenil o digital?",
+    type: 'select',
+    options: [
+      'Sí, en procesos juveniles o comunitarios',
+      'Sí, en temas tecnológicos o digitales',
+      'No, pero me gustaría'
+    ],
+    required: true,
   },
   {
     id: 'perteneceRedJuvenil',
-    text: "¿Perteneces a alguna red o colectivo juvenil?",
-    type: 'select',
-    options: ['Sí', 'No'],
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Participación')) ?? false,
+    text: "¿Perteneces a alguna red, colectivo u organización juvenil?",
+    type: 'boolean',
+    required: true,
   },
   {
     id: 'queRedJuvenil',
     text: "¿A cuál?",
     type: 'text',
-    condition: (data) => data.perteneceRedJuvenil === 'Sí',
+    condition: (data) => data.perteneceRedJuvenil === true,
+    required: true,
   },
   {
-    id: 'temasInteresPolitica',
-    text: "¿Qué temas te interesan más dentro de la política pública digital?",
+    id: 'temasInteresPoliticaDigital',
+    text: "¿Qué temas te interesan más dentro de la política pública digital? (Marca los que apliquen)",
     type: 'multi-select',
-    options: ['Derechos digitales', 'Protección de datos', 'Acceso e inclusión', 'Alfabetización', 'Gobernanza local', 'Inteligencia Artificial', 'Otro'],
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Participación')) ?? false,
+    options: [
+      'Derechos digitales', 'Protección de datos personales', 'Acceso e inclusión digital',
+      'Alfabetización y educación digital', 'Participación en decisiones tecnológicas',
+      'Gobernanza digital local', 'Empleo y trabajo en la economía digital / comercio electrónico',
+      'Regulación de plataformas', 'Inteligencia artificial y sus impactos', 'Otro'
+    ],
+    required: true,
   },
   {
-    id: 'formaContribucionPolitica',
-    text: "¿Cómo te gustaría participar o contribuir?",
-    type: 'multi-select',
-    options: ['Diálogo con el gobierno', 'Veeduría digital', 'Creando contenido', 'Representando a jóvenes', 'Formulando propuestas', 'Investigando', 'Otro'],
-    condition: (data) => data.lineasInteres?.some(l => l.startsWith('Participación')) ?? false,
+    id: 'temasInteresPoliticaDigitalOtro',
+    text: "Especifica el otro tema de interés:",
+    type: 'text',
+    condition: (data) => data.temasInteresPoliticaDigital?.includes('Otro') ?? false,
+    required: true,
   },
+  {
+    id: 'formaContribucionPoliticaDigital',
+    text: "¿Cómo te gustaría participar o contribuir en temas de política digital? (Marca los que apliquen)",
+    type: 'multi-select',
+    options: [
+      'Participando en espacios de consulta o diálogo con el gobierno',
+      'Haciendo veeduría o seguimiento a políticas digitales',
+      'Creando contenido para informar a mi comunidad sobre temas digitales',
+      'Representando a jóvenes de mi territorio en espacios de toma de decisión',
+      'Formulando propuestas o iniciativas de política pública',
+      'Investigando y documentando problemáticas digitales de mi región',
+      'Conectando a otros jóvenes con oportunidades y espacios digitales',
+      'Aprendiendo más sobre el tema antes de participar activamente',
+      'Otro'
+    ],
+    required: true,
+  },
+  {
+    id: 'formaContribucionPoliticaDigitalOtra',
+    text: "Especifica la otra forma de contribución:",
+    type: 'text',
+    condition: (data) => data.formaContribucionPoliticaDigital?.includes('Otro') ?? false,
+    required: true,
+  },
+
   {
     id: 'outro',
-    text: "¡Hemos terminado! Tus respuestas nos ayudarán a fortalecer esta red. La información será tratada con confidencialidad por OIT y UNFPA conforme a la política de privacidad de Naciones Unidas. ¿Deseas enviar tus datos ahora?",
+    text: "¡Hemos terminado! Gracias por ser parte de este proceso. Al enviar tus respuestas, autorizas a la OIT y al UNFPA a contactarte para fines relacionados con estas iniciativas. La información será tratada conforme a la Política de Privacidad de las Naciones Unidas. ¿Deseas enviar tus datos ahora?",
     type: 'boolean',
+    required: true,
   }
 ];

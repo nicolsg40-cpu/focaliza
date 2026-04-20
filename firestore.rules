@@ -30,7 +30,7 @@ service cloud.firestore {
           && data.correoElectronico is string && data.correoElectronico.size() <= 200
           && data.submittedAt is timestamp
           && data.keys().hasAll(['nombreCompleto', 'correoElectronico', 'submittedAt'])
-          && data.keys().size() <= 45; // Total fields check
+          && data.keys().size() <= 65; // Increased to support new expanded form
     }
 
     match /responses/{responseId} {

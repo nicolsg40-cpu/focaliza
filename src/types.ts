@@ -1,4 +1,5 @@
 export interface FormResponse {
+  // Section 1: Quién soy
   nombreCompleto?: string;
   fechaNacimiento?: string;
   correoElectronico?: string;
@@ -7,35 +8,62 @@ export interface FormResponse {
   municipio?: string;
   zona?: 'Rural' | 'Urbana';
   identidadGenero?: string;
-  gruposComunidades?: string[];
+  identidadGeneroOtro?: string;
+  pertenenciaGrupos?: string[];
+  pertenenciaGruposOtro?: string;
   tipoDiscapacidad?: string[];
+  nivelEstudios?: string;
+  situacionActual?: string;
+  situacionActualOtra?: string;
+
+  // Section 2: Cómo me conecto
   conexionInternet?: string[];
   calidadInternet?: string;
   dispositivos?: string[];
-  usoDispositivos?: string;
-  nivelEstudios?: string;
-  situacionActual?: string;
-  cursosDigitales?: boolean;
-  queCursos?: string;
+  dispositivosUso?: string;
+  pagoInternet?: string;
+
+  // Section 3: Habilidades y Trayectoria
+  nivelHabilidadesDigitales?: string;
+  capacidadBuscarInformacion?: number;
+  capacidadUsarHerramientas?: number;
+  capacidadProtegerDatos?: number;
+  usoIA?: boolean;
+  usoIADetalle?: string[];
+  usoPrincipalInternet?: string[];
+  deseosInternet?: string[];
+  cursoTemasDigitales?: boolean;
+  cursoTemasDigitalesDetalle?: string;
+
+  // 3A: Empleabilidad
+  areasCertificacionTIC?: string[];
+  areasCertificacionTICOtra?: string;
   interesTrabajoTech?: string;
-  lineasInteres?: string[];
-  // Empleabilidad
-  certificacionesEmpleabilidad?: string[];
-  // Emprendimiento
-  tieneEmprendimiento?: string;
-  nombreEmprendimiento?: string;
-  temaEmprendimiento?: string[];
-  etapaEmprendimiento?: string;
-  enfoqueEmprendimiento?: string[];
-  barrerasEmprendimiento?: string[];
-  objetivoEmprendimiento?: string;
-  enlacesEmprendimiento?: string;
-  // Política
-  participacionPrevia?: string;
-  perteneceRedJuvenil?: string;
+
+  // 3B: Emprendimiento
+  tieneEmprendimientoDigital?: string;
+  nombreEmprendimientoDigital?: string;
+  temaEmprendimientoDigital?: string[];
+  temaEmprendimientoDigitalOtro?: string;
+  focoEmprendimientoDigital?: string[];
+  barrerasEmprendimientoDigital?: string[];
+  barrerasEmprendimientoDigitalOtra?: string;
+  objetivoEmprendimientoDigital?: string;
+  redesEmprendimientoDigital?: string;
+
+  // Section 4: Política
+  problemasInternetAccion?: string;
+  usoRedesAcciones?: string[];
+  participacionCiudadanaPrevia?: string;
+  perteneceRedJuvenil?: boolean;
   queRedJuvenil?: string;
-  temasInteresPolitica?: string[];
-  formaContribucionPolitica?: string[];
+  temasInteresPoliticaDigital?: string[];
+  temasInteresPoliticaDigitalOtro?: string;
+  formaContribucionPoliticaDigital?: string[];
+  formaContribucionPoliticaDigitalOtra?: string;
+
+  // Metadata/Legacy fields
+  submittedAt?: any;
 }
 
 export type QuestionType = 
@@ -46,6 +74,7 @@ export type QuestionType =
   | 'select' 
   | 'multi-select' 
   | 'boolean'
+  | 'scale'
   | 'message';
 
 export interface Question {
